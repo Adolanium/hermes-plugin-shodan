@@ -21,7 +21,7 @@ PLUGIN_ID = "shodan"
 
 # --- tool profiles ---------------------------------------------------------
 #
-# Registering all 12 tools by default would cost every session a few thousand
+# Exposing all 12 tools by default would cost every session a few thousand
 # tokens of schema for capability most sessions never touch. The core seven
 # are read-only, cheap and cover the overwhelming majority of real use. The
 # rest -- scanning, alerts, the community dork directory, exploits, trends --
@@ -54,7 +54,7 @@ VALID_PROFILES = ("core", "full")
 VALID_VERBOSITY = ("summary", "detail", "raw")
 
 DEFAULT_USER_AGENT = (
-    "hermes-plugin-shodan/0.1.0 (+https://github.com/Adolanium/hermes-plugin-shodan)"
+    "hermes-plugin-shodan/0.1.1 (+https://github.com/Adolanium/hermes-plugin-shodan)"
 )
 
 

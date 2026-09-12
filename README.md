@@ -105,7 +105,7 @@ Most Shodan questions have a free answer. `/shodan/host/count` takes the same qu
 
 ## The tools
 
-Twelve tools, one `shodan` toolset, split across two profiles. The default `core` profile registers seven. Registering all twelve by default would cost every session a few thousand tokens of schema for capability most sessions never touch.
+Twelve tools, one `shodan` toolset, split across two profiles. All twelve tools are registered and declared in the manifest. The default `core` profile exposes seven before credential checks. Exposing all twelve by default would cost every session a few thousand tokens of schema for capability most sessions never touch.
 
 ### core, on by default
 

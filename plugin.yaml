@@ -1,5 +1,5 @@
 name: shodan
-version: 0.1.0
+version: 0.1.1
 manifest_version: 1
 description: >-
   Shodan.io for Hermes. Host intel, search, DNS, CVE lookups, network
@@ -8,8 +8,8 @@ description: >-
 author: Adolanium
 kind: standalone
 
-# Core profile. The full profile adds shodan_scan, shodan_alert,
-# shodan_exploits, shodan_query and shodan_trends -- see README.
+# All registered tools. Visibility is controlled by the core/full profile
+# and API-key checks; scanning also requires explicit configuration.
 provides_tools:
   - shodan_host
   - shodan_search
@@ -18,6 +18,11 @@ provides_tools:
   - shodan_cve
   - shodan_account
   - shodan_meta
+  - shodan_scan
+  - shodan_alert
+  - shodan_exploits
+  - shodan_query
+  - shodan_trends
 
 provides_hooks:
   - on_session_start
