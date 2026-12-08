@@ -54,7 +54,7 @@ VALID_PROFILES = ("core", "full")
 VALID_VERBOSITY = ("summary", "detail", "raw")
 
 DEFAULT_USER_AGENT = (
-    "hermes-plugin-shodan/0.1.1 (+https://github.com/Adolanium/hermes-plugin-shodan)"
+    "hermes-plugin-shodan/0.1.2 (+https://github.com/Adolanium/hermes-plugin-shodan)"
 )
 
 
@@ -120,6 +120,7 @@ class ShodanConfig:
 
 _lock = threading.Lock()
 _cached: ShodanConfig | None = None
+_cached_raw: dict[str, Any] = {}
 _cached_at: float = 0.0
 # Short enough that editing config.yaml feels live, long enough that a burst of
 # tool calls does not re-read and re-parse YAML a dozen times.
@@ -182,17 +183,32 @@ def _choice(value: Any, allowed: tuple, default: str) -> str:
     return candidate if candidate in allowed else default
 
 
+def _get_secret(name: str) -> str:
+    """Read a credential through Hermes' profile-aware secret scope.
+
+    ``agent.secret_scope.get_secret`` honours the active profile, so a gateway
+    serving several profiles never hands this one another profile's key (a
+    bare ``os.environ`` read could). Outside Hermes (tests, standalone use)
+    the module is missing and the process environment is the only source.
+    """
+    try:
+        from agent.secret_scope import get_secret
+    except ImportError:
+        return os.environ.get(name, "")
+    return get_secret(name) or ""
+
+
 def resolve_api_key(raw: dict[str, Any]) -> tuple[str | None, str]:
     """Find the API key. Returns ``(key, env_var_name)``.
 
     Order: the env var named by ``api_key_env`` (default SHODAN_API_KEY), then
-    a literal ``api_key`` in config.yaml. The env var wins because that is
-    where ``hermes plugins install`` puts it and where secret sources inject
-    it. Putting a key straight in config.yaml works but is the worse habit, so
+    a literal ``api_key`` in config.yaml. The env var is read through Hermes'
+    profile secret scope, and wins because that is where ``hermes plugins
+    install`` puts it and where secret sources inject it. Putting a key straight in config.yaml works but is the worse habit, so
     it is the fallback rather than the primary.
     """
     env_name = str(raw.get("api_key_env") or "SHODAN_API_KEY").strip() or "SHODAN_API_KEY"
-    from_env = os.environ.get(env_name, "").strip()
+    from_env = _get_secret(env_name).strip()
     if from_env:
         return from_env, env_name
     literal = str(raw.get("api_key") or "").strip()
@@ -203,11 +219,14 @@ def resolve_api_key(raw: dict[str, Any]) -> tuple[str | None, str]:
 
 def load(refresh: bool = False) -> ShodanConfig:
     """Return the effective config, cached for a few seconds."""
-    global _cached, _cached_at
+    global _cached, _cached_raw, _cached_at
     with _lock:
         now = time.monotonic()
         if not refresh and _cached is not None and (now - _cached_at) < _TTL_SECONDS:
-            return _cached
+            # The key is resolved on every call: it is per profile, and a
+            # cached config must not carry one profile's key into another's.
+            if resolve_api_key(_cached_raw)[0] == _cached.api_key:
+                return _cached
 
         raw = _raw_plugin_config()
         api_key, env_name = resolve_api_key(raw)
@@ -258,6 +277,7 @@ def load(refresh: bool = False) -> ShodanConfig:
         )
 
         _cached = cfg
+        _cached_raw = raw
         _cached_at = now
         return cfg
 

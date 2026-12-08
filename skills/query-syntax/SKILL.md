@@ -19,7 +19,7 @@ credit to find out.
 
 - The form is `filter:value` with **no space** after the colon.
 - Multi-word values need double quotes: `org:"SingTel Mobile"`.
-- Negate with a leading `-` or `!`: `product:MongoDB -authentication`.
+- Negate with a leading `-` or `!` (for example `product:MongoDB -authentication`).
 - Terms are ANDed. There is no OR operator.
 - Search is case-insensitive in the REST API. The streaming `custom` endpoint
   is case-sensitive, which is a real difference and not a documentation error.

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.2
+
+- The API key is read through Hermes' profile secret scope
+  (`agent.secret_scope.get_secret`) instead of the bare process environment,
+  so a gateway serving several profiles never hands one profile another's key.
+  The few-second config cache re-checks the key on every call for the same
+  reason.
+- `/shodan` prints plain text in the Hermes Desktop chat and the classic CLI,
+  which show command output verbatim; messaging platforms still get markdown.
+- The query-syntax skill no longer trips the install scanner's
+  `inline_shell_exec` check (a `` `!` `` followed by inline code read as an
+  inline-shell snippet). No skill content changed.
+
+## 0.1.1
+
+- Declares every registered tool in `plugin.yaml` for catalog admission.
+
 ## 0.1.0
 
 First release.
