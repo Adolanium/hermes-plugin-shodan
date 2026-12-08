@@ -34,6 +34,25 @@ class TestDefaults:
         assert cfg.api_key == "custom"
         assert cfg.api_key_env == "MY_SHODAN"
 
+    def test_key_is_read_through_the_profile_secret_scope(self, isolated_config, monkeypatch):
+        import sys
+        import types
+
+        scope = types.ModuleType("agent.secret_scope")
+        scope.get_secret = lambda name, default=None: {"SHODAN_API_KEY": "scoped"}.get(
+            name, default
+        )
+        monkeypatch.setitem(sys.modules, "agent", types.ModuleType("agent"))
+        monkeypatch.setitem(sys.modules, "agent.secret_scope", scope)
+        monkeypatch.setenv("SHODAN_API_KEY", "process-env")
+        assert config_mod.load(refresh=True).api_key == "scoped"
+
+    def test_cached_config_never_carries_a_key_across_profiles(self, isolated_config, monkeypatch):
+        monkeypatch.setenv("SHODAN_API_KEY", "profile-a")
+        assert config_mod.load().api_key == "profile-a"
+        monkeypatch.setenv("SHODAN_API_KEY", "profile-b")
+        assert config_mod.load().api_key == "profile-b"
+
 
 class TestCoercion:
     def test_junk_values_fall_back_rather_than_crashing(self, isolated_config):

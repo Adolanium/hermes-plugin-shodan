@@ -14,6 +14,7 @@ command should not quietly cost money.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from . import config as config_mod
@@ -119,8 +120,40 @@ def _fmt_account(result: dict[str, Any]) -> str:
     )
 
 
-def handle_slash(raw_args: str) -> str:
-    """Entry point. Returns markdown for the chat surface."""
+# Surfaces that print command output as-is instead of rendering markdown.
+_VERBATIM_SURFACES = frozenset({"local", "cli", "desktop"})
+_BOLD = re.compile(r"\*\*(.+?)\*\*")
+_CODE = re.compile(r"`([^`\n]+)`")
+# ``_italic_`` as a whole word, never the underscores inside snake_case names.
+_ITALIC = re.compile(r"(?<!\S)_([^_\n]+)_(?!\S)")
+
+
+def _plain(text: str) -> str:
+    """Drop markdown markers for surfaces that show command output verbatim.
+
+    Hermes Desktop and the classic CLI print slash-command output as plain
+    text, so ``**bold**``, inline code and fences would show their markers.
+    """
+    lines = ["" if line.startswith("```") else line for line in text.split("\n")]
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip("\n")
+    text = _BOLD.sub(r"\1", text)
+    text = _CODE.sub(r"\1", text)
+    return _ITALIC.sub(r"\1", text)
+
+
+def handle_slash(raw_args: str, *, platform: str = "") -> str:
+    """Entry point. Returns markdown, or plain text where markdown is not rendered.
+
+    Hermes passes ``platform`` to handlers that declare it. Messaging platforms
+    render markdown; the Desktop chat and the classic CLI (``local``, ``cli``,
+    ``desktop``) print it verbatim. Older releases call ``handle_slash(raw_args)``
+    alone and keep the markdown.
+    """
+    text = _dispatch(raw_args)
+    return _plain(text) if platform in _VERBATIM_SURFACES else text
+
+
+def _dispatch(raw_args: str) -> str:
     argument = (raw_args or "").strip()
     if not argument or argument.lower() in {"help", "-h", "--help", "?"}:
         return _USAGE
