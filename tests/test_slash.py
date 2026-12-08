@@ -28,6 +28,10 @@ def test_plain_strips_bold_code_and_italic_lines():
     )
 
 
-def test_plain_leaves_snake_case_and_inline_underscores_alone():
-    raw = "  query_credits_remaining: 50\nshodan_host and _private_ names"
+def test_plain_leaves_snake_case_alone():
+    raw = "  query_credits_remaining: 50\nshodan_host and __init__.py"
     assert slash._plain(raw) == raw
+
+
+def test_plain_strips_inline_italics():
+    assert slash._plain("  1.1.1.1  _keyless result_") == "  1.1.1.1  keyless result"

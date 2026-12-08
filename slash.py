@@ -124,7 +124,8 @@ def _fmt_account(result: dict[str, Any]) -> str:
 _VERBATIM_SURFACES = frozenset({"local", "cli", "desktop"})
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _CODE = re.compile(r"`([^`\n]+)`")
-_ITALIC_LINE = re.compile(r"^_(.+)_$", re.MULTILINE)
+# ``_italic_`` as a whole word, never the underscores inside snake_case names.
+_ITALIC = re.compile(r"(?<!\S)_([^_\n]+)_(?!\S)")
 
 
 def _plain(text: str) -> str:
@@ -137,7 +138,7 @@ def _plain(text: str) -> str:
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip("\n")
     text = _BOLD.sub(r"\1", text)
     text = _CODE.sub(r"\1", text)
-    return _ITALIC_LINE.sub(r"\1", text)
+    return _ITALIC.sub(r"\1", text)
 
 
 def handle_slash(raw_args: str, *, platform: str = "") -> str:
