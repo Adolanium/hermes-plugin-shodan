@@ -125,7 +125,8 @@ _VERBATIM_SURFACES = frozenset({"local", "cli", "desktop"})
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _CODE = re.compile(r"`([^`\n]+)`")
 # ``_italic_`` as a whole word, never the underscores inside snake_case names.
-_ITALIC = re.compile(r"(?<!\S)_([^_\n]+)_(?!\S)")
+# Whole-word italics only; the text inside may hold underscores (SHODAN_API_KEY).
+_ITALIC = re.compile(r"(?<!\S)_(?=\S)([^\n]*?\S)_(?!\S)")
 
 
 def _plain(text: str) -> str:
