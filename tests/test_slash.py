@@ -35,3 +35,8 @@ def test_plain_leaves_snake_case_alone():
 
 def test_plain_strips_inline_italics():
     assert slash._plain("  1.1.1.1  _keyless result_") == "  1.1.1.1  keyless result"
+
+
+def test_plain_strips_italics_that_contain_underscores():
+    raw = "\n_Answered from InternetDB. Configure SHODAN_API_KEY for banners._"
+    assert slash._plain(raw) == "Answered from InternetDB. Configure SHODAN_API_KEY for banners."

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- The keyless-fallback note under `/shodan <host>` no longer shows stray
+  underscores in the Hermes Desktop chat. Italic text that holds an
+  underscore (`SHODAN_API_KEY`) was left marked up.
+
 ## 0.1.2
 
 - The API key is read through Hermes' profile secret scope

@@ -54,7 +54,7 @@ VALID_PROFILES = ("core", "full")
 VALID_VERBOSITY = ("summary", "detail", "raw")
 
 DEFAULT_USER_AGENT = (
-    "hermes-plugin-shodan/0.1.2 (+https://github.com/Adolanium/hermes-plugin-shodan)"
+    "hermes-plugin-shodan/0.1.3 (+https://github.com/Adolanium/hermes-plugin-shodan)"
 )
 
 
